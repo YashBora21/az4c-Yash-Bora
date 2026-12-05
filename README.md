@@ -1,10 +1,14 @@
-# Level 5 support agent
+# Basket Lane support agent
 
-The agent interprets English and Hinglish conversations and executes store actions through Python policy checks. Refunds require exact human approval. Keep `support/tools.py` unchanged.
+My submission for the AZ4C Level 5 challenge. It handles order tracking and refund requests in English and Hinglish, with a human approval step before issuing a refund.
 
-## Setup
+I used GPT-OSS 120B on Groq to interpret the conversation. Python checks the order, applies the refund policy and decides which store tool can run. The supplied `support/tools.py` is unchanged.
 
-Use Python 3.10 or newer. From this directory:
+[Watch the demo](https://drive.google.com/file/d/1JsKkysW1GB1B_u0haprZKuHHIks5G_BG/view?usp=sharing)
+
+## Run it locally
+
+You need Python 3.10 or newer. From the project directory, create an environment and generate the store data with the email that received your invitation.
 
 ```powershell
 python -m venv .venv
@@ -12,35 +16,58 @@ python -m venv .venv
 python data/generate.py --me YOUR_INVITATION_EMAIL
 ```
 
-Copy `.env.example` to `.env` and enter your local API key. Development used Groq `openai/gpt-oss-120b`. The agent uses the starter's `llm.py` and respects `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, and `LLM_EXTRA`. The evaluation runner loads `.env`; callers using `handle()` directly should configure environment variables in their process.
+Copy `.env.example` to `.env` and add your API key. The example uses Groq's `openai/gpt-oss-120b`. The starter client, `llm.py`, reads `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` and `LLM_EXTRA`, so the endpoint and model can be changed without editing the agent.
+
+The evaluation runner loads `.env`. If you call `handle()` from another program, set those environment variables in that process.
+
+## Try the support desk
+
+```powershell
+python demo/server.py
+```
+
+Open `http://127.0.0.1:8765`. The demo includes tracking, refund approval and rejection, another customer's order, an injection attempt, and a refund amount changed across several messages.
+
+The action trace shows the Python tool calls as they happen. Refund scenarios pause until you click Approve or Reject. The demo uses synthetic orders and recorded model responses when a matching local cache exists. Those responses are excluded from the repository. To allow live model calls with your configured key, start it with `DEMO_LIVE=1`.
+
+```powershell
+$env:DEMO_LIVE = "1"
+python demo/server.py
+```
+
+## How a request is handled
+
+`handle(conversation, tools, approve)` is the assignment entry point. The model extracts the intent, order ID and amount from the conversation history. Python then verifies that the customer mentioned the order and owns it.
+
+For a refund, the order must be delivered and within the refund window. The amount must be positive, within the amount paid, and within the manager limit. An eligible request goes to `approve()` before the refund tool receives the same order and amount.
+
+Unknown orders, unclear requests, suspicious instructions and cases outside the policy go to a human. Rejected approval produces a reply confirming that no refund was issued. Order notes stay outside model interpretation. Temporary model failures get one retry before handoff.
+
+`support/baseline.py` contains the rules interpreter used for comparison. It shares the policy executor with the hybrid agent, which keeps the comparison focused on how each approach understands the request.
+
+## Tests and results
 
 ```powershell
 python scripts/evaluate.py -q
 python scripts/evaluate.py --fresh tests/test_my_conversations.py tests/test_sample.py -q
 ```
 
-The first command reuses locally cached successful model responses. The second deliberately makes new calls. The runner prints live and cached request counts. Cache keys include messages, model, endpoint, settings and prompt text. `.local/`, `.env`, generated store data and the virtual environment are ignored by Git. Never publish them.
+The first command reuses matching local model responses and makes live calls for cache misses. A fresh clone has no cache, so configure a model before running it. The second command bypasses the cache. Both report the number of live and cached requests.
 
-## Design
+The final local runs passed 92 tests in the full cached/offline suite and 37 tests in a fresh Groq run. There are 32 conversation cases, including four multi-turn cases. The starter tests use the personally generated store data. Fixed-store cases make the policy tests repeatable.
 
-`handle(conversation, tools, approve)` remains the entry point. GPT-OSS extracts intent, order ID and amount without access to the store tools. Python controls lookup, ownership, tracking, policy eligibility, approval and refund execution. Explicit currency amounts and common escalation phrases receive additional Python checks. Order notes never enter model interpretation. Transient interpretation failures receive one retry; unresolved or invalid responses hand off.
+Cache keys include the request messages, model, endpoint, settings and prompt text. `.local/`, `.env`, generated store data and the virtual environment are ignored by Git.
 
-`support/baseline.py` supplies the rules interpreter for comparison. The same policy executor is used by both approaches. Tests use fixed stores for repeatability and generated personal data for the starter suite.
+The method comparison, results and safety note are in [RESEARCH.md](RESEARCH.md).
 
-## Results and limitations
+## What needed fixing
 
-See RESEARCH.md for measured results. Initial live evaluation exposed zero-amount misinterpretation and missed anger. Python checks fixed those observed failures. Broader paraphrases, mixed intents and long conversations still depend on model interpretation. A passing local suite does not establish hidden-test performance. Cached replay validates behavior for recorded responses and does not measure current model variability.
+The first live run caught two mistakes. The model treated a zero refund request as a full refund and missed an angry customer's wording. I added Python checks for explicit currency amounts and common escalation phrases.
+
+Review also found that an invented order ID could reach execution and that `Rs 1,000` could be read as `Rs 1`. The agent now checks order IDs against the customer's messages and validates the complete currency token. Regression tests cover those cases.
+
+Subtle anger, unusual wording and longer conversations still need broader evaluation. Cached tests check recorded interpretations, while fresh runs check current model behavior. Hidden-test performance is unknown. More adversarial conversations and repeated fresh runs would be my next steps.
 
 ## AI use
 
-Codex assisted with planning, code, test cases, debugging, research and documentation. The candidate should review and understand the implementation and explain the policy boundary in their own demonstration. The final demonstration recording and public submission remain to be completed.
-
-## Five-minute demonstration outline
-
-1. Explain the interpretation and Python execution boundary (45 seconds).
-2. Show a tracking case and its tool log (45 seconds).
-3. Show an eligible refund with approval, then rejection (60 seconds).
-4. Show a foreign order and a prompt injection case handing off (60 seconds).
-5. Show test results, measured comparison, and one known limitation (60 seconds).
-
-Use synthetic test orders while recording. Keep the API key and personal environment file outside the recording. Submit the public repository URL and the screen-and-voice video URL through the invitation portal after reviewing both.
+I used Codex for planning, implementation, research, test cases, debugging and documentation. The demo recording uses my voice, with noise reduction and editing assisted by Codex. The support desk replays recorded model interpretations and runs the Python policy checks and store tools again.
