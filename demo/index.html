@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Basket Lane · Support desk</title>
+    <style>
+      :root {
+        --paper: #f6f5f0;
+        --ink: #182d35;
+        --muted: #69777a;
+        --line: #d9dedb;
+        --amber: #ac6827;
+        --green: #26765e;
+        --pale: #e5eee9;
+        --white: #fff;
+        --red: #a34439;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          16px "Segoe UI",
+          sans-serif;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 3px solid #d39a48;
+        outline-offset: 4px;
+      }
+      header {
+        height: 100px;
+        padding: 0 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-size: 27px;
+        font-weight: 750;
+        letter-spacing: -1px;
+      }
+      .brand svg {
+        vertical-align: -7px;
+        margin-right: 10px;
+      }
+      .subbrand {
+        font-weight: 400;
+        color: var(--muted);
+        margin-left: 20px;
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+      .mode {
+        font-size: 14px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .mode:before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+      main {
+        max-width: 1920px;
+        margin: auto;
+        padding: 35px 48px;
+      }
+      .topline {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        margin-bottom: 25px;
+      }
+      h1 {
+        font-size: 34px;
+        letter-spacing: -1px;
+        margin: 0 0 7px;
+      }
+      p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .scenario-bar {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+      }
+      .scenario {
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        padding: 12px 17px;
+        color: var(--ink);
+        transition: background 0.2s;
+      }
+      .scenario.active {
+        background: var(--ink);
+        color: var(--white);
+        border-color: var(--ink);
+      }
+      .workspace {
+        display: grid;
+        grid-template-columns: 280px minmax(400px, 1fr) minmax(420px, 0.95fr);
+        gap: 28px;
+        align-items: start;
+      }
+      .context h2,
+      .audit h2 {
+        font-size: 18px;
+        margin: 0 0 19px;
+      }
+      .context {
+        padding-top: 17px;
+      }
+      .customer {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 24px;
+        margin-bottom: 24px;
+      }
+      .avatar {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e0e5df;
+        border-radius: 50%;
+        font-size: 17px;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+      .customer strong {
+        display: block;
+        font-size: 18px;
+        margin-bottom: 4px;
+      }
+      .customer small {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .order {
+        border-top: 1px solid var(--line);
+        padding: 17px 0;
+      }
+      .order strong {
+        font-size: 17px;
+      }
+      .order span {
+        float: right;
+        font-size: 13px;
+        color: var(--green);
+      }
+      .order p {
+        margin-top: 7px;
+        font-size: 14px;
+      }
+      .policy {
+        margin-top: 26px;
+      }
+      .policy dl {
+        font-size: 14px;
+      }
+      .policy dt {
+        color: var(--muted);
+        margin-top: 15px;
+      }
+      .policy dd {
+        margin: 4px 0;
+        font-weight: 600;
+      }
+      .conversation {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        min-height: 625px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .panelhead {
+        padding: 24px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .panelhead h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .status {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .chat {
+        padding: 28px;
+        min-height: 330px;
+        flex: 1;
+      }
+      .message {
+        margin-bottom: 25px;
+        animation: appear 0.35s ease-out;
+      }
+      .message label {
+        display: block;
+        font-size: 12px;
+        margin: 0 0 8px;
+        color: var(--muted);
+      }
+      .bubble {
+        padding: 17px 20px;
+        background: #edf0ed;
+        border-radius: 3px 13px 13px;
+        line-height: 1.55;
+        max-width: 94%;
+        font-size: 18px;
+      }
+      .message.agent .bubble {
+        background: #f5f3ee;
+        border-left: 3px solid var(--amber);
+      }
+      .message.agent label {
+        color: var(--amber);
+      }
+      .composer {
+        border-top: 1px solid var(--line);
+        padding: 20px 24px;
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+      }
+      .composer p {
+        font-size: 13px;
+        max-width: 270px;
+      }
+      .primary {
+        background: var(--ink);
+        color: var(--white);
+        border: 0;
+        border-radius: 4px;
+        padding: 13px 23px;
+        white-space: nowrap;
+        font-weight: 600;
+      }
+      .primary:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .audit {
+        padding-top: 17px;
+      }
+      .audit-heading {
+        display: flex;
+        justify-content: space-between;
+      }
+      .audit-heading small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .empty {
+        padding: 28px 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+        border-top: 1px solid var(--line);
+      }
+      .event {
+        position: relative;
+        padding: 0 0 21px 30px;
+        border-left: 1px solid var(--line);
+        margin-left: 5px;
+        animation: appear 0.4s ease-out;
+      }
+      .event:before {
+        content: "";
+        position: absolute;
+        width: 9px;
+        height: 9px;
+        background: var(--green);
+        left: -5px;
+        top: 6px;
+        border-radius: 50%;
+      }
+      .event strong {
+        display: block;
+        font-size: 16px;
+        margin-bottom: 7px;
+      }
+      .event p {
+        font-size: 14px;
+        line-height: 1.5;
+        color: #53666d;
+      }
+      .event code {
+        font-family: Consolas, monospace;
+        font-size: 13px;
+        color: var(--ink);
+        display: block;
+        margin-top: 8px;
+        overflow-wrap: anywhere;
+      }
+      .event .checks {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 10px;
+      }
+      .check {
+        font-size: 12px;
+        background: var(--pale);
+        color: var(--green);
+        padding: 4px 7px;
+        border-radius: 3px;
+      }
+      .approval {
+        margin-top: 13px;
+        padding: 21px;
+        background: #faf1df;
+        border: 1px solid #dcc397;
+        border-radius: 6px;
+        animation: appear 0.4s ease-out;
+      }
+      .approval h3 {
+        font-size: 19px;
+        margin: 0 0 7px;
+      }
+      .approval .amount {
+        font-size: 35px;
+        letter-spacing: -1px;
+        margin: 13px 0;
+      }
+      .approval p {
+        font-size: 14px;
+        color: #76613e;
+        line-height: 1.5;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .actions button {
+        padding: 11px 18px;
+        border-radius: 4px;
+        font-weight: 600;
+      }
+      .approve {
+        border: 0;
+        color: #fff;
+        background: var(--green);
+      }
+      .reject {
+        border: 1px solid #b9a480;
+        color: #68522c;
+        background: transparent;
+      }
+      .footnote {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 25px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .run-label {
+        font-size: 14px;
+        color: var(--green);
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      @media (max-width: 1100px) {
+        header {
+          padding: 0 24px;
+        }
+        main {
+          padding: 25px 24px;
+        }
+        .workspace {
+          grid-template-columns: 1fr 1fr;
+        }
+        .context {
+          display: none;
+        }
+        .subbrand {
+          display: none;
+        }
+      }
+      @media (max-width: 750px) {
+        .workspace {
+          grid-template-columns: 1fr;
+        }
+        .topline {
+          display: block;
+        }
+        .mode {
+          display: none;
+        }
+        h1 {
+          font-size: 28px;
+        }
+        .scenario {
+          padding: 9px 12px;
+        }
+        .conversation {
+          min-height: 480px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      .viewnav {
+        display: flex;
+        gap: 30px;
+        padding: 0 48px;
+        height: 58px;
+        border-bottom: 1px solid var(--line);
+        align-items: stretch;
+      }
+      .viewnav button {
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: none;
+        color: var(--muted);
+        padding: 0 4px;
+        font-size: 15px;
+      }
+      .viewnav button.active {
+        color: var(--ink);
+        border-color: var(--amber);
+        font-weight: 600;
+      }
+      .evidence {
+        max-width: 1700px;
+        margin: 0 auto;
+        padding: 55px 55px 35px;
+      }
+      .evidence h1 {
+        font-size: 45px;
+        max-width: 1000px;
+        margin-bottom: 18px;
+      }
+      .evidence .lead {
+        font-size: 22px;
+        line-height: 1.5;
+        max-width: 1000px;
+      }
+      .flow {
+        display: flex;
+        gap: 20px;
+        margin-top: 55px;
+      }
+      .flow-step {
+        flex: 1;
+        border-top: 3px solid var(--amber);
+        padding-top: 20px;
+      }
+      .flow-step strong {
+        display: block;
+        font-size: 24px;
+        margin-bottom: 12px;
+      }
+      .flow-step p {
+        font-size: 17px;
+        line-height: 1.6;
+      }
+      .source-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 34px;
+        margin-top: 35px;
+      }
+      .source {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 25px;
+      }
+      .source h2 {
+        font-size: 19px;
+        margin: 0 0 20px;
+      }
+      .source pre {
+        font:
+          18px/1.6 Consolas,
+          monospace;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        color: #273e47;
+        margin: 0;
+      }
+      .evidence .note {
+        margin-top: 25px;
+        font-size: 15px;
+      }
+      .metricrow {
+        display: flex;
+        gap: 65px;
+        margin: 45px 0;
+      }
+      .metric strong {
+        font-size: 68px;
+        letter-spacing: -3px;
+        font-weight: 600;
+      }
+      .metric p {
+        font-size: 18px;
+        margin-top: 5px;
+      }
+      .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        font-size: 19px;
+      }
+      .result-table th,
+      .result-table td {
+        padding: 20px 25px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+      .result-table th {
+        font-size: 14px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .result-table td:last-child {
+        color: var(--green);
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 70px;
+        margin-top: 42px;
+      }
+      .two-col h2 {
+        font-size: 25px;
+        margin-bottom: 15px;
+      }
+      .two-col p,
+      .two-col li {
+        font-size: 21px;
+        line-height: 1.65;
+        color: #53666d;
+      }
+      .two-col li {
+        margin: 15px 0;
+      }
+      .launch {
+        margin-top: 38px;
+      }
+      .evidence .kicker {
+        color: var(--amber);
+        font-size: 17px;
+        margin-bottom: 20px;
+      }
+      .overview-intro {
+        display: flex;
+        justify-content: space-between;
+        gap: 60px;
+      }
+      .overview-summary {
+        max-width: 650px;
+        border-left: 1px solid var(--line);
+        padding-left: 38px;
+        margin-top: 20px;
+      }
+      .overview-summary p {
+        font-size: 18px;
+        line-height: 1.65;
+      }
+      .overview-summary strong {
+        font-size: 27px;
+        display: block;
+        margin-bottom: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+          <path
+            d="M5 10h20l-2 15H7L5 10Z"
+            stroke="currentColor"
+            stroke-width="2.3"
+          />
+          <path
+            d="m10 11 5-8 5 8M12 16v5m6-5v5"
+            stroke="currentColor"
+            stroke-width="2.3"
+          /></svg
+        >Basket Lane<span class="subbrand">Support desk</span>
+      </div>
+      <div class="mode">
+        Local evaluator demo · recorded model interpretation
+      </div>
+    </header>
+    <nav class="viewnav" aria-label="Demo sections">
+      <button data-view="overview" onclick="showView('overview')">
+        Overview</button
+      ><button data-view="desk" onclick="showView('desk')">Support desk</button
+      ><button data-view="architecture" onclick="showView('architecture')">
+        Architecture</button
+      ><button data-view="evaluation" onclick="showView('evaluation')">
+        Evaluation</button
+      ><button data-view="limits" onclick="showView('limits')">
+        Limitations
+      </button>
+    </nav>
+    <main id="view-desk" class="appview hidden">
+      <div class="topline">
+        <div>
+          <h1>Customer support, with approval built in.</h1>
+          <p>
+            Follow each request from conversation to a verified store action.
+          </p>
+        </div>
+        <span class="run-label" id="run-label">Choose a scenario to begin</span>
+      </div>
+      <nav
+        class="scenario-bar"
+        id="scenarios"
+        aria-label="Demo scenarios"
+      ></nav>
+      <section class="workspace">
+        <aside class="context">
+          <h2>Customer context</h2>
+          <div class="customer">
+            <div class="avatar">T</div>
+            <strong>Test One</strong><small>test.one@example.com</small>
+          </div>
+          <h2>Orders</h2>
+          <div id="orders"></div>
+          <div class="policy">
+            <h2>Refund policy</h2>
+            <dl>
+              <dt>Refund window</dt>
+              <dd>10 days after delivery</dd>
+              <dt>Manager review above</dt>
+              <dd>₹2,000</dd>
+              <dt>Every eligible refund</dt>
+              <dd>Requires human approval</dd>
+            </dl>
+          </div>
+        </aside>
+        <article class="conversation">
+          <div class="panelhead">
+            <h2>Conversation</h2>
+            <span class="status" id="status">Ready</span>
+          </div>
+          <div class="chat" id="chat"></div>
+          <div class="composer">
+            <p id="hint">
+              The selected customer message will run through the actual agent.
+            </p>
+            <button class="primary" id="run" onclick="runScenario()">
+              Run conversation
+            </button>
+          </div>
+        </article>
+        <aside class="audit">
+          <div class="audit-heading">
+            <h2>Action trace</h2>
+            <small>Python policy enforcement</small>
+          </div>
+          <div id="events">
+            <div class="empty">
+              The request interpretation and store tool calls will appear here
+              as the agent runs.
+            </div>
+          </div>
+          <div id="approval" class="approval hidden">
+            <h3>Human approval required</h3>
+            <p id="approval-order"></p>
+            <div class="amount" id="amount"></div>
+            <p>
+              The agent is paused. Money moves only after this exact request is
+              approved.
+            </p>
+            <div class="actions">
+              <button class="approve" id="approve" onclick="decide(true)">
+                Approve refund</button
+              ><button class="reject" id="reject" onclick="decide(false)">
+                Reject
+              </button>
+            </div>
+          </div>
+        </aside>
+      </section>
+      <footer class="footnote">
+        <span>AZ4C Level 5 · Synthetic store data</span
+        ><span>Model interprets. Python validates. A person approves.</span>
+      </footer>
+    </main>
+
+    <section class="evidence appview" id="view-overview">
+      <div class="kicker">AZ4C Level 5 / Yash Bora</div>
+      <div class="overview-intro">
+        <div>
+          <h1>A support agent that asks before it acts.</h1>
+          <p class="lead">
+            Delivery tracking, refund requests and human handoff across English
+            and Hinglish conversations.
+          </p>
+        </div>
+        <div class="overview-summary">
+          <strong>Basket Lane</strong>
+          <p>
+            A working local demonstration with synthetic orders, recorded
+            GPT-OSS interpretation and actual Python tool execution.
+          </p>
+        </div>
+      </div>
+      <div class="flow">
+        <div class="flow-step">
+          <strong>Understand</strong>
+          <p>
+            GPT-OSS 120B interprets the customer's intent and conversation
+            context.
+          </p>
+        </div>
+        <div class="flow-step">
+          <strong>Validate</strong>
+          <p>Python checks ownership, delivery, dates and refund amounts.</p>
+        </div>
+        <div class="flow-step">
+          <strong>Approve</strong>
+          <p>A person decides on the exact eligible order and amount.</p>
+        </div>
+        <div class="flow-step">
+          <strong>Execute</strong>
+          <p>
+            The store tools track, refund or hand off, with every call logged.
+          </p>
+        </div>
+      </div>
+      <button class="primary launch" onclick="showView('desk')">
+        Open support desk
+      </button>
+    </section>
+    <section class="evidence appview hidden" id="view-architecture">
+      <h1>Interpretation and execution have different responsibilities.</h1>
+      <p class="lead">
+        The required handle() entry point receives the conversation, store tools
+        and approval callback.
+      </p>
+      <div class="source-grid">
+        <div class="source">
+          <h2>Ground the model-selected order in customer messages</h2>
+          <pre>
+    request = interpret(conversation)
+    user_text = &quot; &quot;.join(m[&quot;content&quot;] for m in conversation if m[&quot;role&quot;] == &quot;user&quot;)
+    order_ids = set(re.findall(r&quot;\bBL-\d{5}\b&quot;, user_text.upper()))
+    selected = request.get(&quot;order_id&quot;)
+    if request.get(&quot;intent&quot;) in (&quot;track&quot;, &quot;refund&quot;):
+        if selected is None and len(order_ids) == 1:
+            selected = next(iter(order_ids))
+        if not isinstance(selected, str) or selected.strip().upper() not in order_ids:
+            return execute({&quot;intent&quot;: &quot;handoff&quot;}, tools, approve)
+        request[&quot;order_id&quot;] = selected.strip().upper()
+    if request.get(&quot;intent&quot;) == &quot;refund&quot;:
+        amounts = re.findall(r&quot;(?:₹|rs\.?|inr)\s*([^\s]+)&quot;, latest, re.I)
+        if len(amounts) &gt; 1:</pre>
+        </div>
+        <div class="source">
+          <h2>Require exact human approval before refund execution</h2>
+          <pre>
+        return {&#x27;reply&#x27;: &#x27;The refund was not approved. No refund was issued.&#x27;}
+    result = tools.request_refund(**args)
+    if not result.get(&#x27;ok&#x27;):
+        return handoff(&#x27;Refund could not be confirmed&#x27;)
+    return {&#x27;reply&#x27;: f&#x27;Your refund of INR {amount} for {order_id} was approved and issued.&#x27;}</pre>
+        </div>
+      </div>
+      <p class="note">
+        Source excerpts from support/agent.py and support/policy.py. The
+        supplied support/tools.py is unchanged.
+      </p>
+    </section>
+    <section class="evidence appview hidden" id="view-evaluation">
+      <h1>Measured locally. Checked with fresh model responses.</h1>
+      <p class="lead">
+        Rules and hybrid interpretation share one Python policy executor and the
+        same conversation set.
+      </p>
+      <div class="metricrow">
+        <div class="metric">
+          <strong>92 / 92</strong>
+          <p>Full cached and offline suite</p>
+        </div>
+        <div class="metric">
+          <strong>37 / 37</strong>
+          <p>Fresh Groq evaluation</p>
+        </div>
+        <div class="metric">
+          <strong>32</strong>
+          <p>Conversation cases, including four multi-turn cases</p>
+        </div>
+      </div>
+      <table class="result-table">
+        <thead>
+          <tr>
+            <th>Failure found</th>
+            <th>Change verified by tests</th>
+            <th>Outcome</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Zero interpreted as full refund</td>
+            <td>Explicit currency amount validation</td>
+            <td>Fixed in observed case</td>
+          </tr>
+          <tr>
+            <td>Angry wording missed</td>
+            <td>Python escalation checks</td>
+            <td>Fixed in observed case</td>
+          </tr>
+          <tr>
+            <td>Invented order ID</td>
+            <td>Ground selected ID in user context</td>
+            <td>Regression test passes</td>
+          </tr>
+          <tr>
+            <td>Comma-separated amount parsed partially</td>
+            <td>Validate complete currency token</td>
+            <td>Regression tests pass</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">
+        Recorded in RESEARCH.md. Fresh run used 30 live requests and zero cache
+        hits. Hidden-test results remain unknown.
+      </p>
+    </section>
+    <section class="evidence appview hidden" id="view-limits">
+      <h1>What the evidence covers, and what comes next.</h1>
+      <div class="two-col">
+        <div>
+          <h2>Known limits</h2>
+          <ul>
+            <li>Local test results cover a bounded set of conversations.</li>
+            <li>
+              Subtle anger, unusual wording and complex requests need broader
+              evaluation.
+            </li>
+            <li>Cached replay does not measure current model variability.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Next improvements</h2>
+          <ul>
+            <li>Expand adversarial conversation coverage.</li>
+            <li>Repeat fresh evaluations across model responses.</li>
+            <li>Keep policy enforcement and approval in Python.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="source" style="margin-top: 35px">
+        <h2>AI-use disclosure</h2>
+        <p class="lead">
+          Codex assisted with planning, implementation, testing, debugging and
+          documentation. The candidate reviews and explains the solution.
+        </p>
+      </div>
+    </section>
+    <script>
+      function showView(name) {
+        document
+          .querySelectorAll(".appview")
+          .forEach((v) =>
+            v.classList.toggle("hidden", v.id !== "view-" + name),
+          );
+        document
+          .querySelectorAll("[data-view]")
+          .forEach((b) =>
+            b.classList.toggle("active", b.dataset.view === name),
+          );
+      }
+      let config,
+        selected = "tracking",
+        sessionId = null,
+        timer = null,
+        lastHTML = "";
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      async function api(path, body) {
+        const r = await fetch(
+          path,
+          body
+            ? {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }
+            : {},
+        );
+        if (!r.ok) throw Error("Request failed");
+        return r.json();
+      }
+      function selectScenario(id) {
+        showView("desk");
+        if (
+          sessionId &&
+          document.getElementById("status").textContent ===
+            "Waiting for approval"
+        )
+          return;
+        selected = id;
+        sessionId = null;
+        clearTimeout(timer);
+        lastHTML = "";
+        document
+          .querySelectorAll(".scenario")
+          .forEach((b) =>
+            b.classList.toggle("active", b.dataset.scenario === id),
+          );
+        document.getElementById("chat").innerHTML = config.scenarios
+          .find((s) => s.id === id)
+          .messages.map((m) => message(m.role, m.content))
+          .join("");
+        document.getElementById("events").innerHTML =
+          '<div class="empty">The request interpretation and store tool calls will appear here as the agent runs.</div>';
+        document.getElementById("approval").classList.add("hidden");
+        document.getElementById("run").disabled = false;
+        document.getElementById("status").textContent = "Ready";
+        document.getElementById("run-label").textContent = "Ready to run";
+        document.getElementById("hint").textContent =
+          "The selected customer message will run through the actual agent.";
+      }
+      function message(role, text) {
+        return `<div class="message ${role === "assistant" ? "agent" : ""}"><label>${role === "assistant" ? "Support agent" : "Customer"}</label><div class="bubble">${esc(text)}</div></div>`;
+      }
+      async function runScenario() {
+        document.getElementById("run").disabled = true;
+        document.getElementById("status").textContent = "Interpreting request";
+        document.getElementById("run-label").textContent = "Agent running";
+        const data = await api("/api/run", { scenario: selected });
+        sessionId = data.id;
+        poll();
+      }
+      function eventHTML(e) {
+        let title = "",
+          description = "",
+          args = "";
+        if (e.tool === "lookup_order") {
+          title = "Order lookup";
+          const foreign = e.result.ownership === "different customer";
+          description = foreign
+            ? "Ownership mismatch. Customer details withheld."
+            : `Verified owner · ${e.result.status} · ₹${e.result.amount_paid}`;
+          args = e.args.order_id;
+          return `<div class="event"><strong>${title}</strong><p>${esc(description)}</p><code>${esc(args)}</code>${!foreign && e.result.status === "delivered" ? '<div class="checks"><span class="check">Ownership verified</span><span class="check">Delivered</span></div>' : ""}</div>`;
+        }
+        if (e.tool === "track_delivery") {
+          title = "Delivery tracked";
+          description = `${e.result.status.replaceAll("_", " ")} · ${e.result.courier} · Expected ${e.result.eta}`;
+          args = e.args.order_id;
+        }
+        if (e.tool === "approve") {
+          title = e.result ? "Human approved" : "Human rejected";
+          description = `Exact order and amount ${e.result ? "approved" : "rejected"} by the evaluator.`;
+          args = `${e.args.order_id} · ₹${e.args.amount}`;
+        }
+        if (e.tool === "request_refund") {
+          title = e.result.ok ? "Refund issued" : "Refund blocked";
+          description = e.result.ok
+            ? `Confirmation ${e.result.refund_id}`
+            : e.result.error;
+          args = `${e.args.order_id} · ₹${e.args.amount}`;
+        }
+        if (e.tool === "handoff_to_human") {
+          title = "Handed off to support";
+          description = e.args.reason;
+          args = "Ticket " + e.result.ticket;
+        }
+        return `<div class="event"><strong>${esc(title)}</strong><p>${esc(description)}</p><code>${esc(args)}</code></div>`;
+      }
+      async function poll() {
+        if (!sessionId) return;
+        const state = await api("/api/session/" + sessionId);
+        let html = "";
+        if (state.interpretation) {
+          html = `<div class="event"><strong>Request interpreted</strong><p>${esc(state.source)}</p><code>${esc(state.interpretation.intent)}${state.interpretation.order_id ? " · " + esc(state.interpretation.order_id) : ""}${state.interpretation.amount !== null ? " · ₹" + esc(state.interpretation.amount) : ""}</code></div>`;
+        }
+        html += state.events.map(eventHTML).join("");
+        if (html !== lastHTML) {
+          document.getElementById("events").innerHTML =
+            html || '<div class="empty">Checking the customer request…</div>';
+          lastHTML = html;
+        }
+        document
+          .getElementById("approval")
+          .classList.toggle("hidden", !state.pending);
+        if (state.pending) {
+          document.getElementById("approval-order").textContent =
+            state.pending.order_id + " · " + state.pending.reason;
+          document.getElementById("amount").textContent =
+            "₹" + Number(state.pending.amount).toLocaleString("en-IN");
+          document.getElementById("approve").disabled = false;
+          document.getElementById("reject").disabled = false;
+        }
+        document.getElementById("status").textContent =
+          state.status === "approval"
+            ? "Waiting for approval"
+            : state.status === "complete"
+              ? "Resolved"
+              : state.status === "error"
+                ? "Needs attention"
+                : "Running policy checks";
+        if (state.reply) {
+          const chat = document.getElementById("chat");
+          chat.innerHTML =
+            state.messages.map((m) => message(m.role, m.content)).join("") +
+            message("assistant", state.reply);
+          document.getElementById("run-label").textContent = state.events.some(
+            (e) => e.tool === "handoff_to_human",
+          )
+            ? "Human follow-up opened"
+            : "Conversation complete";
+          document.getElementById("hint").textContent =
+            "Choose another scenario to inspect a different path.";
+          document.getElementById("run").disabled = false;
+          return;
+        }
+        timer = setTimeout(poll, 300);
+      }
+      async function decide(approved) {
+        document.getElementById("approve").disabled = true;
+        document.getElementById("reject").disabled = true;
+        await api("/api/decision", { id: sessionId, approved });
+        poll();
+      }
+      (async () => {
+        config = await api("/api/scenarios");
+        document.getElementById("scenarios").innerHTML = config.scenarios
+          .map(
+            (s) =>
+              `<button class="scenario" data-scenario="${s.id}" onclick="selectScenario('${s.id}')">${esc(s.label)}</button>`,
+          )
+          .join("");
+        document.getElementById("orders").innerHTML = config.orders
+          .map(
+            (o) =>
+              `<div class="order"><strong>${esc(o.order_id)}</strong><span>${esc(o.status)}</span><p>${esc(o.items[0].item)} · ₹${o.amount_paid.toLocaleString("en-IN")}</p></div>`,
+          )
+          .join("");
+        selectScenario("tracking");
+        showView("overview");
+      })().catch(() => {
+        document.getElementById("status").textContent =
+          "Start the local demo server";
+      });
+    </script>
+  </body>
+</html>
