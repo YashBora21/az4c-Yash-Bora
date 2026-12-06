@@ -49,11 +49,17 @@ def handle(conversation: list[dict], tools: ToolBox, approve: Callable[[dict], b
     if request.get("intent") in ("track", "refund"):
         if selected is None and len(order_ids) == 1:
             selected = next(iter(order_ids))
-        if not isinstance(selected, str) or selected.strip().upper() not in order_ids:
+        if not isinstance(selected, str) or not selected.strip() or not re.search(
+            r"(?<![\w-])" + re.escape(selected.strip()) + r"(?![\w-])", user_text, re.I
+        ):
             return execute({"intent": "handoff"}, tools, approve)
         request["order_id"] = selected.strip().upper()
     if request.get("intent") == "refund":
-        amounts = re.findall(r"(?:₹|rs\.?|inr)\s*([^\s]+)", latest, re.I)
+        matches = re.finditer(
+            r"(?:₹|\brs\.?|\binr)\s*(?P<prefix>[^\s]+)"
+            r"|(?P<suffix>[^\s]+)\s+(?:rupees?\b|ka\s+refund\b)", latest, re.I
+        )
+        amounts = [m.group('prefix') or m.group('suffix') for m in matches]
         if len(amounts) > 1:
             return execute({"intent": "handoff"}, tools, approve)
         if amounts:

@@ -26,11 +26,13 @@ def cached_chat(messages, **kwargs):
                'base': os.getenv('LLM_BASE_URL'), 'extra': os.getenv('LLM_EXTRA')}
     key = hashlib.sha256(json.dumps(request, sort_keys=True).encode()).hexdigest()
     path = ROOT / '.local' / 'model-cache' / (key + '.json')
-    if path.exists():
+    if path.exists() and os.getenv('DEMO_FRESH') != '1':
         result = json.loads(path.read_text())
         source = 'Recorded GPT-OSS response'
-    elif os.getenv('DEMO_LIVE') == '1':
+    elif os.getenv('DEMO_LIVE') == '1' or os.getenv('DEMO_FRESH') == '1':
         result = original_chat(messages, **kwargs)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(result), encoding='utf8')
         source = 'Live GPT-OSS response'
     else:
         raise ValueError('No recorded interpretation for this message')
@@ -66,7 +68,9 @@ class DemoTools(ToolBox):
     def _log(self, tool, args, result):
         returned = super()._log(tool, args, result)
         event = {'tool': tool, 'args': copy.deepcopy(args), 'result': copy.deepcopy(result)}
-        if tool == 'lookup_order' and result.get('customer_email') != self.customer:
+        if tool == 'lookup_order' and result.get('error') == 'order not found':
+            event['result'] = {'error': 'Order not found; details unavailable'}
+        elif tool == 'lookup_order' and result.get('customer_email') != self.customer:
             event['result'] = {'ownership': 'different customer', 'details': 'withheld'}
         self.session['events'].append(event)
         time.sleep(0.65)

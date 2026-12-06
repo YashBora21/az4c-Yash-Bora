@@ -1,10 +1,8 @@
-data/orders.json
-data/policy.json
 __pycache__/
 .pytest_cache/
-.env
-
 .venv/
 .local/
+.env
 .env.*
 !.env.example
+/level4-hr-assistant/

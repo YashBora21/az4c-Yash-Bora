@@ -985,7 +985,7 @@
         if (e.tool === "lookup_order") {
           title = "Order lookup";
           const foreign = e.result.ownership === "different customer";
-          description = foreign
+          description = e.result.error ? e.result.error : foreign
             ? "Ownership mismatch. Customer details withheld."
             : `Verified owner · ${e.result.status} · ₹${e.result.amount_paid}`;
           args = e.args.order_id;

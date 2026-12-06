@@ -1,0 +1,10 @@
+data/orders.json
+data/policy.json
+__pycache__/
+.pytest_cache/
+.env
+
+.venv/
+.local/
+.env.*
+!.env.example
